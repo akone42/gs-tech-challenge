@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investment Projection</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #1a365d;
+      color: #fff;
+      padding: 1.25rem 2rem;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #90cdf4;
+      margin-top: 0.2rem;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      gap: 1.5rem;
+      padding: 2rem;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: flex-start;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      padding: 1.75rem;
+    }
+
+    .form-card {
+      flex: 0 0 340px;
+    }
+
+    .results-card {
+      flex: 1;
+    }
+
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid #ebf4ff;
+    }
+
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #f7fafc;
+      color: #2d3748;
+      transition: border-color 0.15s;
+      appearance: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: #3182ce;
+      background: #fff;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.7rem;
+      background: #2b6cb0;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.15s;
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      background: #2c5282;
+    }
+
+    button[type="submit"]:disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    /* Results */
+    .placeholder {
+      color: #a0aec0;
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .future-value-box {
+      background: #ebf8ff;
+      border: 1.5px solid #bee3f8;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .future-value-box .label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #2c5282;
+      letter-spacing: 0.07em;
+    }
+
+    .future-value-box .amount {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1a365d;
+      margin-top: 0.25rem;
+    }
+
+    .future-value-box .gain {
+      font-size: 0.88rem;
+      color: #276749;
+      margin-top: 0.2rem;
+      font-weight: 600;
+    }
+
+    .breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .breakdown-item {
+      background: #f7fafc;
+      border-radius: 6px;
+      padding: 0.7rem 0.9rem;
+    }
+
+    .breakdown-item .bi-label {
+      font-size: 0.75rem;
+      color: #718096;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .breakdown-item .bi-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-top: 0.15rem;
+    }
+
+    .error-box {
+      background: #fff5f5;
+      border: 1.5px solid #fed7d7;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      color: #c53030;
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.78rem;
+      color: #a0aec0;
+    }
+
+    @media (max-width: 680px) {
+      main { flex-direction: column; padding: 1rem; }
+      .form-card { flex: none; width: 100%; }
+      .breakdown { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Investment Projection Tool</h1>
+  <p>Estimate your mutual fund's future value using CAPM</p>
+</header>
+
+<main>
+  <!-- Form -->
+  <div class="card form-card">
+    <h2>Projection Parameters</h2>
+    <form id="projectionForm">
+      <div class="field">
+        <label for="ticker">Mutual Fund</label>
+        <select id="ticker" name="ticker" required>
+          <option value="" disabled selected>Loading funds…</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="principal">Initial Investment ($)</label>
+        <input type="number" id="principal" name="principal" min="1" step="any"
+               placeholder="e.g. 10000" required />
+      </div>
+
+      <div class="field">
+        <label for="years">Investment Horizon (years)</label>
+        <input type="number" id="years" name="years" min="1" max="50" step="1"
+               placeholder="e.g. 10" required />
+      </div>
+
+      <button type="submit" id="submitBtn">
+        <span id="btnText">Calculate</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+    </form>
+  </div>
+
+  <!-- Results -->
+  <div class="card results-card">
+    <h2>Projection Results</h2>
+    <div id="results">
+      <p class="placeholder">Fill in the form on the left and click <strong>Calculate</strong> to see your investment projection.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Projections are educational estimates only and do not constitute financial advice.
+</footer>
+
+<script>
+  const API_BASE = '';
+
+  async function loadFunds() {
+    try {
+      const res = await fetch(`${API_BASE}/api/mutual-funds`);
+      if (!res.ok) throw new Error('Failed to load funds');
+      const funds = await res.json();
+      const select = document.getElementById('ticker');
+      select.innerHTML = '<option value="" disabled selected>Select a fund…</option>';
+      funds.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f.ticker;
+        opt.textContent = `${f.ticker} – ${f.name}`;
+        select.appendChild(opt);
+      });
+    } catch (e) {
+      const select = document.getElementById('ticker');
+      select.innerHTML = '<option value="" disabled selected>Could not load funds</option>';
+    }
+  }
+
+  function fmt(n, decimals = 2) {
+    return Number(n).toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function fmtPct(n) {
+    return (Number(n) * 100).toFixed(4) + '%';
+  }
+
+  function renderResults(data) {
+    const gain = data.futureValue - data.principal;
+    const gainPct = ((gain / data.principal) * 100).toFixed(2);
+
+    document.getElementById('results').innerHTML = `
+      <div class="future-value-box">
+        <div class="label">Projected Future Value</div>
+        <div class="amount">$${fmt(data.futureValue)}</div>
+        <div class="gain">+$${fmt(gain)} &nbsp;(+${gainPct}%) over ${data.years} year${data.years !== 1 ? 's' : ''}</div>
+      </div>
+      <div class="breakdown">
+        <div class="breakdown-item">
+          <div class="bi-label">Ticker</div>
+          <div class="bi-value">${data.ticker}</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bi-label">Initial Principal</div>
+          <div class="bi-value">$${fmt(data.principal)}</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bi-label">Risk-Free Rate</div>
+          <div class="bi-value">${fmtPct(data.riskFreeRate)}</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bi-label">Beta</div>
+          <div class="bi-value">${Number(data.beta).toFixed(6)}</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bi-label">Expected Return (S&amp;P 500)</div>
+          <div class="bi-value">${fmtPct(data.expectedReturnRate)}</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="bi-label">CAPM Rate</div>
+          <div class="bi-value">${fmtPct(data.capmRate)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderError(msg) {
+    document.getElementById('results').innerHTML = `
+      <div class="error-box">${msg}</div>
+    `;
+  }
+
+  document.getElementById('projectionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ticker = document.getElementById('ticker').value;
+    const principal = document.getElementById('principal').value;
+    const years = document.getElementById('years').value;
+
+    const btn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const spinner = document.getElementById('spinner');
+
+    btn.disabled = true;
+    btnText.style.display = 'none';
+    spinner.style.display = 'block';
+
+    try {
+      const res = await fetch(
+        `${API_BASE}/api/investments/future-value?ticker=${encodeURIComponent(ticker)}&principal=${encodeURIComponent(principal)}&years=${encodeURIComponent(years)}`
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        renderError(data.message || `Error ${res.status}: ${res.statusText}`);
+      } else {
+        renderResults(data);
+      }
+    } catch (err) {
+      renderError('Could not reach the server. Please check that the API is running.');
+    } finally {
+      btn.disabled = false;
+      btnText.style.display = 'block';
+      spinner.style.display = 'none';
+    }
+  });
+
+  loadFunds();
+</script>
+</body>
+</html>
